@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Purim Graphics — Friendship Circle</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+@font-face{font-family:'PN';src:url('purim-fonts/ProximaNova-Light.otf') format('opentype');font-weight:300;}
+@font-face{font-family:'PN';src:url('purim-fonts/ProximaNova-Regular.otf') format('opentype');font-weight:400;}
+@font-face{font-family:'PN';src:url('purim-fonts/ProximaNova-Semibold.otf') format('opentype');font-weight:600;}
+@font-face{font-family:'PN';src:url('purim-fonts/ProximaNova-Bold.otf') format('opentype');font-weight:700;}
+
+:root{
+  --page:#f4f2ee;
+  --ink:#1b365d;
+  --ink-2:rgba(27,54,93,.55);
+  --ink-3:rgba(27,54,93,.35);
+  --ink-4:rgba(27,54,93,.18);
+  --teal:#36bbae;
+  --surface:#fff;
+  --border:rgba(27,54,93,.08);
+  --card-shadow:0 2px 12px rgba(27,54,93,.08),0 0 0 0.5px rgba(27,54,93,.04);
+  --radius:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'PN',Arial,sans-serif;background:var(--page);color:var(--ink);min-height:100vh;}
+
+/* ── Bar ── */
+.bar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(244,242,238,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:18px 40px;display:flex;align-items:center;gap:20px;
+}
+.bar-logo{height:30px;opacity:.8;}
+.bar-sep{width:1px;height:32px;background:var(--border);}
+.bar-title{font-size:22px;font-weight:600;color:var(--ink);flex:1;}
+.bar-title b{color:var(--teal);}
+.pill-group{display:flex;background:rgba(27,54,93,.06);border-radius:10px;padding:4px;}
+.pill{
+  padding:12px 28px;border-radius:8px;border:none;background:transparent;
+  font-family:inherit;font-size:16px;font-weight:600;color:var(--ink-2);
+  cursor:pointer;transition:all .15s;
+}
+.pill.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(27,54,93,.1);}
+.up-btn{
+  padding:12px 28px;background:var(--ink);border:none;border-radius:8px;
+  color:white;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;
+}
+.up-btn:hover{opacity:.85;}
+
+/* ── Page ── */
+.wrap{max-width:1200px;margin:0 auto;padding:40px 40px 80px;}
+.hero{text-align:center;margin-bottom:40px;}
+.hero h1{font-size:36px;font-weight:700;color:var(--ink);margin-bottom:6px;letter-spacing:-.3px;}
+.hero h1 b{color:var(--teal);}
+.hero p{font-size:16px;color:var(--ink-2);line-height:1.5;}
+
+/* ── Grid ── */
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px;}
+.grid.story-grid{grid-template-columns:repeat(4,1fr);}
+.cell{display:flex;flex-direction:column;}
+.cell.hidden{display:none;}
+
+/* ── Graphics ── */
+.sq{width:100%;aspect-ratio:1;border-radius:var(--radius);position:relative;overflow:hidden;box-shadow:var(--card-shadow);container-type:inline-size;}
+.st{width:100%;aspect-ratio:9/16;border-radius:var(--radius);position:relative;overflow:hidden;box-shadow:var(--card-shadow);container-type:inline-size;}
+.inner{padding:6% 7% 5%;display:flex;flex-direction:column;height:100%;position:relative;z-index:2;}
+.content{flex:1;display:flex;flex-direction:column;justify-content:center;}
+
+/* ── B"H ── */
+.bh{position:absolute;top:4%;right:5%;font-size:2.5cqi;color:rgba(255,255,255,.4);font-weight:400;z-index:3;}
+.lt .bh{color:rgba(27,54,93,.3);}
+.st .bh{font-size:3.5cqi;}
+
+/* ── Text hierarchy ── */
+.g-tag{font-size:2.8cqi;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:#36bbae;margin-bottom:3%;}
+.g-hl{font-size:8cqi;font-weight:700;line-height:1.1;color:white;margin-bottom:4%;}
+.g-line{width:9%;height:2.5px;border-radius:2px;margin-bottom:4%;}
+.g-line.teal{background:#36bbae;}
+.g-line.gold{background:#f4c76a;}
+.g-sub{font-size:3.8cqi;color:rgba(255,255,255,.75);line-height:1.6;}
+.g-accent{font-size:4.2cqi;font-weight:700;color:#36bbae;margin-top:3%;}
+
+/* Story overrides */
+.st .g-tag{font-size:4cqi;margin-bottom:4%;}
+.st .g-hl{font-size:11cqi;margin-bottom:5%;}
+.st .g-line{width:12%;height:2px;margin-bottom:5%;}
+.st .g-sub{font-size:5.2cqi;}
+.st .g-accent{font-size:5.5cqi;}
+
+/* Big headline variant (G06) */
+.g-hl-big{font-size:14cqi;font-weight:700;line-height:.92;color:white;letter-spacing:-0.5px;}
+.g-hl-big .teal{color:#36bbae;}
+.st .g-hl-big{font-size:18cqi;}
+.g-tag-below{font-size:2.8cqi;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-top:4%;margin-bottom:4%;}
+.st .g-tag-below{font-size:4cqi;margin-top:5%;}
+
+/* Light theme */
+.lt .g-tag{color:#36bbae;}
+.lt .g-hl{color:#1b365d;}
+.lt .g-sub{color:rgba(27,54,93,.65);}
+.lt .g-accent{color:#1b365d;}
+
+/* ── Footer ── */
+.ftr{display:flex;align-items:center;justify-content:flex-end;padding-top:2%;border-top:1px solid rgba(255,255,255,.1);margin-top:auto;}
+.ftr img{height:5.5cqi;opacity:.9;filter:brightness(0) invert(1);}
+.lt .ftr{border-top-color:rgba(27,54,93,.08);}
+.lt .ftr img{filter:brightness(0) saturate(100%) invert(15%) sepia(60%) saturate(800%) hue-rotate(200deg);opacity:.8;}
+
+/* ── Backgrounds ── */
+.bg-mask{background:linear-gradient(155deg,#1b365d,#132a4d 50%,#0e2040);}
+.bg-reveal{background:linear-gradient(160deg,#152d50,#0d1f3a 60%,#091428);}
+.bg-cream{background:linear-gradient(160deg,#faf5ed,#f2e8d8);}
+.bg-royal{background:linear-gradient(155deg,#1b365d,#1a2d4a 50%,#152540);}
+.bg-vol{background:linear-gradient(155deg,#14304a,#0e2538 60%,#0a1c2e);}
+.bg-deep{background:linear-gradient(160deg,#111d30,#0a1420);}
+.bg-photo{position:relative;background-size:cover;background-position:center;}
+.bg-photo::before{content:'';position:absolute;inset:0;z-index:1;}
+.bg-photo.ov-dk::before{background:linear-gradient(160deg,rgba(27,54,93,.82),rgba(14,32,64,.88));}
+.bg-photo.ov-wm::before{background:linear-gradient(160deg,rgba(27,54,93,.78),rgba(20,48,74,.85));}
+.bg-photo.ov-dp::before{background:linear-gradient(160deg,rgba(17,29,48,.82),rgba(10,20,32,.88));}
+
+/* ── Card meta ── */
+.card-meta{padding:12px 0 0;}
+.card-num{font-size:12px;font-weight:600;color:var(--teal);margin-bottom:3px;}
+.card-title{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:8px;}
+.card-edit{
+  width:100%;background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;padding:10px 12px;color:var(--ink);font-family:inherit;
+  font-size:13.5px;line-height:1.5;outline:none;resize:none;
+}
+.card-edit:focus{border-color:var(--teal);}
+.card-edit::placeholder{color:var(--ink-3);}
+.dl-btn{
+  margin-top:8px;padding:7px 0;background:transparent;border:none;
+  color:var(--ink-2);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;
+  transition:color .15s;text-align:left;
+}
+.dl-btn:hover{color:var(--teal);}
+.dl-btn.downloading{opacity:.4;pointer-events:none;}
+
+/* ── Captions ── */
+.cap-wrap{margin-top:48px;padding-top:32px;border-top:1px solid var(--border);}
+.cap-title{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:4px;}
+.cap-sub{font-size:14px;color:var(--ink-3);margin-bottom:20px;}
+.cap-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px;margin-bottom:14px;}
+.cap-label{font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+.cap-ta{width:100%;min-height:140px;background:transparent;border:none;color:var(--ink-2);font-family:inherit;font-size:14px;line-height:1.7;resize:vertical;outline:none;}
+.copy-btn{background:var(--ink);border:none;color:white;padding:8px 18px;border-radius:6px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+.copy-btn:hover{opacity:.85;}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <img class="bar-logo logo-img" src="purim-fonts/fc-logo.png" alt="FC" style="filter:none;">
+  <div class="bar-sep"></div>
+  <div class="bar-title">Purim <b>Graphics</b></div>
+  <div class="pill-group" id="formatPills">
+    <button class="pill active" onclick="setFormat('sq')">Square</button>
+    <button class="pill" onclick="setFormat('st')">Story</button>
+  </div>
+  <div class="pill-group" id="versionPills">
+    <button class="pill active" onclick="setVersion('ill')">Illustrated</button>
+    <button class="pill" onclick="setVersion('photo')">Photo</button>
+  </div>
+  <label class="up-btn" for="logoIn">Upload Logo</label>
+  <input type="file" id="logoIn" accept="image/*" style="display:none" onchange="swapLogo(this)">
+</div>
+
+<div class="wrap">
+
+<div class="hero">
+  <h1>Purim <b>Graphics</b></h1>
+  <p>6 concepts, two formats. Customize text, upload your chapter logo, download.</p>
+</div>
+
+<div class="grid" id="gallery">
+
+<!-- ═══ 01 BEHIND EVERY MASK ═══ -->
+<div class="cell sq-cell ill-cell" data-n="1">
+  <div class="sq bg-mask" id="g1-sq">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">This Purim</div>
+        <div class="g-hl">Behind every mask is a <span style="color:#36bbae;">real person.</span></div>
+        <div class="g-line teal"></div>
+        <div class="g-sub" data-f="g1-sub">Everyone you meet is fighting a battle you know nothing about. Be kind. Always.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">01</div>
+    <div class="card-title">Behind Every Mask</div>
+    <input class="card-edit" data-target="g1-sub" oninput="syncField(this)" placeholder="Everyone you meet is fighting a battle you know nothing about. Be kind. Always.">
+    <button class="dl-btn" onclick="downloadGraphic('g1-sq','behind-every-mask-square')">↓ Download</button>
+  </div>
+</div>
+<div class="cell st-cell ill-cell hidden" data-n="1">
+  <div class="st bg-mask" id="g1-st">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">This Purim</div>
+        <div class="g-hl">Behind every mask is a <span style="color:#36bbae;">real person.</span></div>
+        <div class="g-line teal"></div>
+        <div class="g-sub" data-f="g1-sub">Everyone you meet is fighting a battle you know nothing about. Be kind. Always.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">01</div>
+    <div class="card-title">Behind Every Mask</div>
+    <input class="card-edit" data-target="g1-sub" oninput="syncField(this)" placeholder="Everyone you meet is fighting a battle you know nothing about. Be kind. Always.">
+    <button class="dl-btn" onclick="downloadGraphic('g1-st','behind-every-mask-story')">↓ Download</button>
+  </div>
+</div>
+<div class="cell sq-cell photo-cell hidden" data-n="1">
+  <div class="sq bg-photo ov-dk" id="g1p-sq" style="background-image:url('photos/01.jpg');">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">This Purim</div>
+        <div class="g-hl">Behind every mask is a <span style="color:#36bbae;">real person.</span></div>
+        <div class="g-line teal"></div>
+        <div class="g-sub" data-f="g1-sub">Everyone you meet is fighting a battle you know nothing about. Be kind. Always.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">01</div>
+    <div class="card-title">Behind Every Mask</div>
+    <input class="card-edit" data-target="g1-sub" oninput="syncField(this)" placeholder="Everyone you meet is fighting a battle you know nothing about. Be kind. Always.">
+    <button class="dl-btn" onclick="downloadGraphic('g1p-sq','behind-every-mask-photo-square')">↓ Download</button>
+  </div>
+</div>
+<div class="cell st-cell photo-cell hidden" data-n="1">
+  <div class="st bg-photo ov-dk" id="g1p-st" style="background-image:url('photos/01.jpg');">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">This Purim</div>
+        <div class="g-hl">Behind every mask is a <span style="color:#36bbae;">real person.</span></div>
+        <div class="g-line teal"></div>
+        <div class="g-sub" data-f="g1-sub">Everyone you meet is fighting a battle you know nothing about. Be kind. Always.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">01</div>
+    <div class="card-title">Behind Every Mask</div>
+    <input class="card-edit" data-target="g1-sub" oninput="syncField(this)" placeholder="Everyone you meet is fighting a battle you know nothing about. Be kind. Always.">
+    <button class="dl-btn" onclick="downloadGraphic('g1p-st','behind-every-mask-photo-story')">↓ Download</button>
+  </div>
+</div>
+
+<!-- ═══ 02 THE COSTUME COMES OFF ═══ -->
+<div class="cell sq-cell ill-cell" data-n="2">
+  <div class="sq bg-reveal" id="g2-sq">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">This Purim</div>
+        <div class="g-hl">The costume comes off. The mask <span style="color:#36bbae;">never</span> does.</div>
+        <div class="g-line gold"></div>
+        <div class="g-sub" data-f="g2-sub">Be kind. You never know what someone is carrying.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">02</div>
+    <div class="card-title">The Costume Comes Off</div>
+    <input class="card-edit" data-target="g2-sub" oninput="syncField(this)" placeholder="Be kind. You never know what someone is carrying.">
+    <button class="dl-btn" onclick="downloadGraphic('g2-sq','costume-comes-off-square')">↓ Download</button>
+  </div>
+</div>
+<div class="cell st-cell ill-cell hidden" data-n="2">
+  <div class="st bg-reveal" id="g2-st">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">This Purim</div>
+        <div class="g-hl">The costume comes off. The mask <span style="color:#36bbae;">never</span> does.</div>
+        <div class="g-line gold"></div>
+        <div class="g-sub" data-f="g2-sub">Be kind. You never know what someone is carrying.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">02</div>
+    <div class="card-title">The Costume Comes Off</div>
+    <input class="card-edit" data-target="g2-sub" oninput="syncField(this)" placeholder="Be kind. You never know what someone is carrying.">
+    <button class="dl-btn" onclick="downloadGraphic('g2-st','costume-comes-off-story')">↓ Download</button>
+  </div>
+</div>
+<div class="cell sq-cell photo-cell hidden" data-n="2">
+  <div class="sq bg-photo ov-dk" id="g2p-sq" style="background-image:url('photos/02.jpg');">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">This Purim</div>
+        <div class="g-hl">The costume comes off. The mask <span style="color:#36bbae;">never</span> does.</div>
+        <div class="g-line gold"></div>
+        <div class="g-sub" data-f="g2-sub">Be kind. You never know what someone is carrying.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">02</div>
+    <div class="card-title">The Costume Comes Off</div>
+    <input class="card-edit" data-target="g2-sub" oninput="syncField(this)" placeholder="Be kind. You never know what someone is carrying.">
+    <button class="dl-btn" onclick="downloadGraphic('g2p-sq','costume-comes-off-photo-square')">↓ Download</button>
+  </div>
+</div>
+<div class="cell st-cell photo-cell hidden" data-n="2">
+  <div class="st bg-photo ov-dk" id="g2p-st" style="background-image:url('photos/02.jpg');">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">This Purim</div>
+        <div class="g-hl">The costume comes off. The mask <span style="color:#36bbae;">never</span> does.</div>
+        <div class="g-line gold"></div>
+        <div class="g-sub" data-f="g2-sub">Be kind. You never know what someone is carrying.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">02</div>
+    <div class="card-title">The Costume Comes Off</div>
+    <input class="card-edit" data-target="g2-sub" oninput="syncField(this)" placeholder="Be kind. You never know what someone is carrying.">
+    <button class="dl-btn" onclick="downloadGraphic('g2p-st','costume-comes-off-photo-story')">↓ Download</button>
+  </div>
+</div>
+
+<!-- ═══ 03 QUEEN ESTHER'S SECRET ═══ -->
+<div class="cell sq-cell ill-cell" data-n="3">
+  <div class="sq bg-cream lt" id="g3-sq">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">The Purim Story</div>
+        <div class="g-hl">She had a crown, and a secret <span style="color:#c9a84c;">no one knew.</span></div>
+        <div class="g-line gold"></div>
+        <div class="g-sub" data-f="g3-sub">Queen Esther had a palace, a crown, and a secret no one around her knew. She was hiding who she really was.</div>
+        <div class="g-accent">Be kind. Always.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">03</div>
+    <div class="card-title">Queen Esther's Secret</div>
+    <input class="card-edit" data-target="g3-sub" oninput="syncField(this)" placeholder="Queen Esther had a palace, a crown, and a secret no one around her knew.">
+    <button class="dl-btn" onclick="downloadGraphic('g3-sq','queen-esther-square')">↓ Download</button>
+  </div>
+</div>
+<div class="cell st-cell ill-cell hidden" data-n="3">
+  <div class="st bg-cream lt" id="g3-st">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">The Purim Story</div>
+        <div class="g-hl">She had a crown, and a secret <span style="color:#c9a84c;">no one knew.</span></div>
+        <div class="g-line gold"></div>
+        <div class="g-sub" data-f="g3-sub">Queen Esther had a palace, a crown, and a secret no one around her knew. She was hiding who she really was.</div>
+        <div class="g-accent">Be kind. Always.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">03</div>
+    <div class="card-title">Queen Esther's Secret</div>
+    <input class="card-edit" data-target="g3-sub" oninput="syncField(this)" placeholder="Queen Esther had a palace, a crown, and a secret no one around her knew.">
+    <button class="dl-btn" onclick="downloadGraphic('g3-st','queen-esther-story')">↓ Download</button>
+  </div>
+</div>
+<div class="cell sq-cell photo-cell hidden" data-n="3">
+  <div class="sq bg-photo ov-wm" id="g3p-sq" style="background-image:url('photos/03.jpg');">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">The Purim Story</div>
+        <div class="g-hl">She had a crown, and a secret <span style="color:#c9a84c;">no one knew.</span></div>
+        <div class="g-line gold"></div>
+        <div class="g-sub" data-f="g3-sub">Queen Esther had a palace, a crown, and a secret no one around her knew. She was hiding who she really was.</div>
+        <div class="g-accent">Be kind. Always.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">03</div>
+    <div class="card-title">Queen Esther's Secret</div>
+    <input class="card-edit" data-target="g3-sub" oninput="syncField(this)" placeholder="Queen Esther had a palace, a crown, and a secret no one around her knew.">
+    <button class="dl-btn" onclick="downloadGraphic('g3p-sq','queen-esther-photo-square')">↓ Download</button>
+  </div>
+</div>
+<div class="cell st-cell photo-cell hidden" data-n="3">
+  <div class="st bg-photo ov-wm" id="g3p-st" style="background-image:url('photos/03.jpg');">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">The Purim Story</div>
+        <div class="g-hl">She had a crown, and a secret <span style="color:#c9a84c;">no one knew.</span></div>
+        <div class="g-line gold"></div>
+        <div class="g-sub" data-f="g3-sub">Queen Esther had a palace, a crown, and a secret no one around her knew. She was hiding who she really was.</div>
+        <div class="g-accent">Be kind. Always.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">03</div>
+    <div class="card-title">Queen Esther's Secret</div>
+    <input class="card-edit" data-target="g3-sub" oninput="syncField(this)" placeholder="Queen Esther had a palace, a crown, and a secret no one around her knew.">
+    <button class="dl-btn" onclick="downloadGraphic('g3p-st','queen-esther-photo-story')">↓ Download</button>
+  </div>
+</div>
+
+<!-- ═══ 04 WHO KNOWS ═══ -->
+<div class="cell sq-cell ill-cell" data-n="4">
+  <div class="sq bg-royal" id="g4-sq">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">The Purim Story</div>
+        <div class="g-hl">"Who knows if not for <span style="color:#f4c76a;">just such a time?"</span></div>
+        <div class="g-line gold"></div>
+        <div class="g-sub" data-f="g4-sub">Mordechai saw in Esther what she couldn't see in herself. Sometimes all someone needs is for you to see their worth before they can.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">04</div>
+    <div class="card-title">Who Knows If Not For Such A Time</div>
+    <input class="card-edit" data-target="g4-sub" oninput="syncField(this)" placeholder="Mordechai saw in Esther what she couldn't see in herself.">
+    <button class="dl-btn" onclick="downloadGraphic('g4-sq','who-knows-square')">↓ Download</button>
+  </div>
+</div>
+<div class="cell st-cell ill-cell hidden" data-n="4">
+  <div class="st bg-royal" id="g4-st">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">The Purim Story</div>
+        <div class="g-hl">"Who knows if not for <span style="color:#f4c76a;">just such a time?"</span></div>
+        <div class="g-line gold"></div>
+        <div class="g-sub" data-f="g4-sub">Mordechai saw in Esther what she couldn't see in herself. Sometimes all someone needs is for you to see their worth before they can.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">04</div>
+    <div class="card-title">Who Knows If Not For Such A Time</div>
+    <input class="card-edit" data-target="g4-sub" oninput="syncField(this)" placeholder="Mordechai saw in Esther what she couldn't see in herself.">
+    <button class="dl-btn" onclick="downloadGraphic('g4-st','who-knows-story')">↓ Download</button>
+  </div>
+</div>
+<div class="cell sq-cell photo-cell hidden" data-n="4">
+  <div class="sq bg-photo ov-dk" id="g4p-sq" style="background-image:url('photos/04.jpg');">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">The Purim Story</div>
+        <div class="g-hl">"Who knows if not for <span style="color:#f4c76a;">just such a time?"</span></div>
+        <div class="g-line gold"></div>
+        <div class="g-sub" data-f="g4-sub">Mordechai saw in Esther what she couldn't see in herself. Sometimes all someone needs is for you to see their worth before they can.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">04</div>
+    <div class="card-title">Who Knows If Not For Such A Time</div>
+    <input class="card-edit" data-target="g4-sub" oninput="syncField(this)" placeholder="Mordechai saw in Esther what she couldn't see in herself.">
+    <button class="dl-btn" onclick="downloadGraphic('g4p-sq','who-knows-photo-square')">↓ Download</button>
+  </div>
+</div>
+<div class="cell st-cell photo-cell hidden" data-n="4">
+  <div class="st bg-photo ov-dk" id="g4p-st" style="background-image:url('photos/04.jpg');">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">The Purim Story</div>
+        <div class="g-hl">"Who knows if not for <span style="color:#f4c76a;">just such a time?"</span></div>
+        <div class="g-line gold"></div>
+        <div class="g-sub" data-f="g4-sub">Mordechai saw in Esther what she couldn't see in herself. Sometimes all someone needs is for you to see their worth before they can.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">04</div>
+    <div class="card-title">Who Knows If Not For Such A Time</div>
+    <input class="card-edit" data-target="g4-sub" oninput="syncField(this)" placeholder="Mordechai saw in Esther what she couldn't see in herself.">
+    <button class="dl-btn" onclick="downloadGraphic('g4p-st','who-knows-photo-story')">↓ Download</button>
+  </div>
+</div>
+
+<!-- ═══ 05 YOU BELONG ═══ -->
+<div class="cell sq-cell ill-cell" data-n="5">
+  <div class="sq bg-vol" id="g5-sq">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">This Purim</div>
+        <div class="g-hl">See someone. Say: <span style="color:#36bbae;">you belong.</span></div>
+        <div class="g-line teal"></div>
+        <div class="g-sub" data-f="g5-sub">Mordechai told Esther: "Who knows if not for just such a time?" He saw her worth before she could. That's what our volunteers do every week.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">05</div>
+    <div class="card-title">You Belong</div>
+    <input class="card-edit" data-target="g5-sub" oninput="syncField(this)" placeholder="Mordechai told Esther: &quot;Who knows if not for just such a time?&quot;">
+    <button class="dl-btn" onclick="downloadGraphic('g5-sq','you-belong-square')">↓ Download</button>
+  </div>
+</div>
+<div class="cell st-cell ill-cell hidden" data-n="5">
+  <div class="st bg-vol" id="g5-st">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">This Purim</div>
+        <div class="g-hl">See someone. Say: <span style="color:#36bbae;">you belong.</span></div>
+        <div class="g-line teal"></div>
+        <div class="g-sub" data-f="g5-sub">Mordechai told Esther: "Who knows if not for just such a time?" He saw her worth before she could. That's what our volunteers do every week.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">05</div>
+    <div class="card-title">You Belong</div>
+    <input class="card-edit" data-target="g5-sub" oninput="syncField(this)" placeholder="Mordechai told Esther: &quot;Who knows if not for just such a time?&quot;">
+    <button class="dl-btn" onclick="downloadGraphic('g5-st','you-belong-story')">↓ Download</button>
+  </div>
+</div>
+<div class="cell sq-cell photo-cell hidden" data-n="5">
+  <div class="sq bg-photo ov-wm" id="g5p-sq" style="background-image:url('photos/05.jpg');">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">This Purim</div>
+        <div class="g-hl">See someone. Say: <span style="color:#36bbae;">you belong.</span></div>
+        <div class="g-line teal"></div>
+        <div class="g-sub" data-f="g5-sub">Mordechai told Esther: "Who knows if not for just such a time?" He saw her worth before she could. That's what our volunteers do every week.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">05</div>
+    <div class="card-title">You Belong</div>
+    <input class="card-edit" data-target="g5-sub" oninput="syncField(this)" placeholder="Mordechai told Esther: &quot;Who knows if not for just such a time?&quot;">
+    <button class="dl-btn" onclick="downloadGraphic('g5p-sq','you-belong-photo-square')">↓ Download</button>
+  </div>
+</div>
+<div class="cell st-cell photo-cell hidden" data-n="5">
+  <div class="st bg-photo ov-wm" id="g5p-st" style="background-image:url('photos/05.jpg');">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag">This Purim</div>
+        <div class="g-hl">See someone. Say: <span style="color:#36bbae;">you belong.</span></div>
+        <div class="g-line teal"></div>
+        <div class="g-sub" data-f="g5-sub">Mordechai told Esther: "Who knows if not for just such a time?" He saw her worth before she could. That's what our volunteers do every week.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">05</div>
+    <div class="card-title">You Belong</div>
+    <input class="card-edit" data-target="g5-sub" oninput="syncField(this)" placeholder="Mordechai told Esther: &quot;Who knows if not for just such a time?&quot;">
+    <button class="dl-btn" onclick="downloadGraphic('g5p-st','you-belong-photo-story')">↓ Download</button>
+  </div>
+</div>
+
+<!-- ═══ 06 SEE THE PERSON ═══ -->
+<div class="cell sq-cell ill-cell" data-n="6">
+  <div class="sq bg-deep" id="g6-sq">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag" style="color:rgba(255,255,255,.45);">On Purim we wear masks</div>
+        <div class="g-hl-big">SEE THE<br><span class="teal">PERSON</span></div>
+        <div class="g-tag-below">Behind the mask</div>
+        <div class="g-line gold"></div>
+        <div class="g-sub" data-f="g6-sub">Be kind. Everyone is fighting a battle you know nothing about.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">06</div>
+    <div class="card-title">See The Person</div>
+    <input class="card-edit" data-target="g6-sub" oninput="syncField(this)" placeholder="Be kind. Everyone is fighting a battle you know nothing about.">
+    <button class="dl-btn" onclick="downloadGraphic('g6-sq','see-the-person-square')">↓ Download</button>
+  </div>
+</div>
+<div class="cell st-cell ill-cell hidden" data-n="6">
+  <div class="st bg-deep" id="g6-st">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag" style="color:rgba(255,255,255,.45);">On Purim we wear masks</div>
+        <div class="g-hl-big">SEE THE<br><span class="teal">PERSON</span></div>
+        <div class="g-tag-below">Behind the mask</div>
+        <div class="g-line gold"></div>
+        <div class="g-sub" data-f="g6-sub">Be kind. Everyone is fighting a battle you know nothing about.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">06</div>
+    <div class="card-title">See The Person</div>
+    <input class="card-edit" data-target="g6-sub" oninput="syncField(this)" placeholder="Be kind. Everyone is fighting a battle you know nothing about.">
+    <button class="dl-btn" onclick="downloadGraphic('g6-st','see-the-person-story')">↓ Download</button>
+  </div>
+</div>
+<div class="cell sq-cell photo-cell hidden" data-n="6">
+  <div class="sq bg-photo ov-dp" id="g6p-sq" style="background-image:url('photos/06.jpg');">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag" style="color:rgba(255,255,255,.45);">On Purim we wear masks</div>
+        <div class="g-hl-big">SEE THE<br><span class="teal">PERSON</span></div>
+        <div class="g-tag-below">Behind the mask</div>
+        <div class="g-line gold"></div>
+        <div class="g-sub" data-f="g6-sub">Be kind. Everyone is fighting a battle you know nothing about.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">06</div>
+    <div class="card-title">See The Person</div>
+    <input class="card-edit" data-target="g6-sub" oninput="syncField(this)" placeholder="Be kind. Everyone is fighting a battle you know nothing about.">
+    <button class="dl-btn" onclick="downloadGraphic('g6p-sq','see-the-person-photo-square')">↓ Download</button>
+  </div>
+</div>
+<div class="cell st-cell photo-cell hidden" data-n="6">
+  <div class="st bg-photo ov-dp" id="g6p-st" style="background-image:url('photos/06.jpg');">
+    <div class="inner">
+      <div class="bh">בס״ד</div>
+      <div class="content">
+        <div class="g-tag" style="color:rgba(255,255,255,.45);">On Purim we wear masks</div>
+        <div class="g-hl-big">SEE THE<br><span class="teal">PERSON</span></div>
+        <div class="g-tag-below">Behind the mask</div>
+        <div class="g-line gold"></div>
+        <div class="g-sub" data-f="g6-sub">Be kind. Everyone is fighting a battle you know nothing about.</div>
+      </div>
+      <div class="ftr"><img class="logo-img" src="purim-fonts/fc-logo.png" alt="FC"></div>
+    </div>
+  </div>
+  <div class="card-meta">
+    <div class="card-num">06</div>
+    <div class="card-title">See The Person</div>
+    <input class="card-edit" data-target="g6-sub" oninput="syncField(this)" placeholder="Be kind. Everyone is fighting a battle you know nothing about.">
+    <button class="dl-btn" onclick="downloadGraphic('g6p-st','see-the-person-photo-story')">↓ Download</button>
+  </div>
+</div>
+
+</div><!-- /grid -->
+
+<!-- Captions -->
+<div class="cap-wrap">
+  <div class="cap-title">Ready-to-Post Captions</div>
+  <div class="cap-sub">Copy and paste alongside your graphics.</div>
+  <div class="cap-card">
+    <div class="cap-label" style="color:#36bbae;">For graphics 01-03, 06</div>
+    <textarea class="cap-ta" spellcheck="true">On Purim, everyone puts on a costume.
+
+But for a lot of people, the costume comes off at the end of the night, and the mask stays on.
+
+Queen Esther had it all. Palace. Power. Beauty. But behind the crown, she was hiding her identity, cut off from her people, carrying a secret no one around her knew.
+
+"Everyone you meet is fighting a battle you know nothing about. Be kind. Always."
+
+This Purim, we're thinking about the people in our community who are carrying something heavy and quietly. The ones who show up and smile and never quite let you in.
+
+You don't need to fix it. Just be kind. Ask how someone is doing. And stay for the answer.
+
+Chag Purim Sameach.
+
+#Purim #FriendshipCircle #BehindEveryMask #BeKind #SeeThePerson #MentalHealthAwareness</textarea>
+    <div style="text-align:right;margin-top:8px;"><button class="copy-btn" onclick="copyText(this)">Copy</button></div>
+  </div>
+  <div class="cap-card">
+    <div class="cap-label" style="color:#c9a84c;">For graphics 04-05</div>
+    <textarea class="cap-ta" spellcheck="true">Esther was scared. Isolated. Hidden. She didn't believe she was the right person to save her people.
+
+It was Mordechai who saw what she couldn't. "Who knows," he told her, "if it's not for just such a time that you reached this position."
+
+He didn't fix things for her. He just helped her see herself clearly.
+
+Sometimes the most powerful thing you can do for someone is see who they are before they can see it themselves.
+
+That's what our volunteers do every week. They show up and say to someone: I see you. You are wanted here. You belong.
+
+This Purim, think about who in your life needs someone to say those words. It doesn't take much. Just showing up.
+
+Chag Purim Sameach.
+
+#Purim #FriendshipCircle #WhoKnows #YouBelong #InclusionMatters #SeeThePerson</textarea>
+    <div style="text-align:right;margin-top:8px;"><button class="copy-btn" onclick="copyText(this)">Copy</button></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+var curFormat='sq', curVersion='ill';
+
+function setFormat(f){
+  curFormat=f;
+  var pills=document.querySelectorAll('#formatPills .pill');
+  pills[0].classList.toggle('active',f==='sq');
+  pills[1].classList.toggle('active',f==='st');
+  document.getElementById('gallery').classList.toggle('story-grid',f==='st');
+  updateGrid();
+}
+function setVersion(v){
+  curVersion=v;
+  var pills=document.querySelectorAll('#versionPills .pill');
+  pills[0].classList.toggle('active',v==='ill');
+  pills[1].classList.toggle('active',v==='photo');
+  updateGrid();
+}
+function updateGrid(){
+  var cells=document.querySelectorAll('.cell');
+  for(var i=0;i<cells.length;i++){
+    var c=cells[i];
+    var isSq=c.classList.contains('sq-cell');
+    var isSt=c.classList.contains('st-cell');
+    var isIll=c.classList.contains('ill-cell');
+    var isPhoto=c.classList.contains('photo-cell');
+    var formatMatch=(curFormat==='sq'&&isSq)||(curFormat==='st'&&isSt);
+    var versionMatch=(curVersion==='ill'&&isIll)||(curVersion==='photo'&&isPhoto);
+    c.classList.toggle('hidden',!(formatMatch&&versionMatch));
+  }
+}
+
+function swapLogo(input){
+  if(!input.files||!input.files[0])return;
+  var r=new FileReader();
+  r.onload=function(e){var imgs=document.querySelectorAll('.logo-img');for(var i=0;i<imgs.length;i++)imgs[i].src=e.target.result;};
+  r.readAsDataURL(input.files[0]);
+}
+function syncField(input){
+  var t=input.dataset.target,v=input.value||input.placeholder||'';
+  var els=document.querySelectorAll('[data-f="'+t+'"]');
+  for(var i=0;i<els.length;i++)els[i].textContent=v;
+  var inputs=document.querySelectorAll('[data-target="'+t+'"]');
+  for(var i=0;i<inputs.length;i++)if(inputs[i]!==input)inputs[i].value=input.value;
+}
+function copyText(btn){
+  var ta=btn.closest('.cap-card').querySelector('textarea');
+  if(ta){navigator.clipboard.writeText(ta.value).then(function(){
+    btn.textContent='Copied!';btn.style.background='#16a34a';
+    setTimeout(function(){btn.textContent='Copy';btn.style.background='var(--ink)';},1500);
+  });}
+}
+function downloadGraphic(id,filename){
+  var el=document.getElementById(id);if(!el)return;
+  var btn=el.parentElement.querySelector('.dl-btn');
+  if(btn){btn.classList.add('downloading');btn.textContent='...';}
+  html2canvas(el,{scale:2,useCORS:true,allowTaint:true,backgroundColor:null,logging:false}).then(function(canvas){
+    var link=document.createElement('a');link.download=filename+'.png';link.href=canvas.toDataURL('image/png');link.click();
+    if(btn){btn.classList.remove('downloading');btn.textContent='Done';
+      setTimeout(function(){btn.textContent='↓ Download';},1500);}
+  }).catch(function(){if(btn){btn.classList.remove('downloading');btn.textContent='↓ Download';}});
+}
+</script>
+</body>
+</html>
